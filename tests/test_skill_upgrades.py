@@ -72,13 +72,17 @@ class PronunciationsAndCaptionsTest(unittest.TestCase):
         )
         self.assertIn("pie shiny widgets", spoken)
         self.assertIn("Shiny Widgets", spoken)
-        self.assertIn("R D Kit", spoken)
-        self.assertIn("M D traj", spoken)
+        self.assertIn("R. D. Kit", spoken)
+        self.assertIn("M. D. tradge", spoken)
         self.assertIn("rio x array", spoken)
         self.assertIn("standard lib", spoken)
         self.assertEqual(
-            pronunciations.to_display("Shiny Widgets and R D Kit via Rio xarray", lexicon),
+            pronunciations.to_display("Shiny Widgets and R. D. Kit via Rio xarray", lexicon),
             "shinywidgets and RDKit via rioxarray",
+        )
+        self.assertEqual(
+            pronunciations.to_display("knee view and M. D. tradge", lexicon),
+            "NiiVue and MDTraj",
         )
 
     def test_cardinal_numbers_and_technical_names_do_not_duplicate_in_captions(self) -> None:

@@ -1218,6 +1218,7 @@ def editorial_overlay(
 def render_editorial(
     browser, feature: dict, orientation: str, cache: Path, logo_seconds: float,
     bed: Path | None = None, bed_lufs: float = DEFAULT_BED_LUFS,
+    level_voice: bool = True,
 ) -> tuple[Path, dict]:
     plan = editorial_plan(feature["path"], orientation)
     first_view = plan["shots"][0]["views"][orientation]
@@ -1236,6 +1237,7 @@ def render_editorial(
         file_digest(LOGO_PATH),
         file_digest(bed) if bed else "",
         bed_lufs,
+        level_voice,
         *(file_digest(FONT_DIR / name) for name in FONTS.values()),
     )
     output = feature["path"] / "artifacts" / f"editorial-{orientation}.mp4"
@@ -1418,7 +1420,15 @@ def render_editorial(
                 ],
                 check=True,
             )
-            merge(silent, Path(plan["audio"]), target, preserve_audio=True, bed=bed, bed_lufs=bed_lufs)
+            merge(
+                silent,
+                Path(plan["audio"]),
+                target,
+                preserve_audio=not level_voice,
+                bed=bed,
+                bed_lufs=bed_lufs,
+                level_voice=level_voice,
+            )
 
     from_cache(cache, key, output, render)
     return output, plan
@@ -1503,6 +1513,7 @@ def build_editorial(reel_dir: Path, config: dict, orientation: str, *, output_di
     warnings: list[str] = []
     last_plan: dict | None = None
     bed, bed_lufs = resolve_bed(config, reel_dir)
+    level_voice = config.get("audio_processing") != "preserve"
     with tempfile.TemporaryDirectory(
         prefix="editorial-reel-"
     ) as temporary, sync_playwright() as playwright:
@@ -1524,6 +1535,7 @@ def build_editorial(reel_dir: Path, config: dict, orientation: str, *, output_di
                     max(0, reel_logo_seconds(config) - elapsed),
                     bed=bed,
                     bed_lufs=bed_lufs,
+                    level_voice=level_voice,
                 )
                 normalized = work / f"segment-{number}.mp4"
                 duration = normalize(source, normalized, orientation, 0, cache)

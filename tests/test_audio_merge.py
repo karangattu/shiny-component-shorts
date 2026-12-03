@@ -54,6 +54,26 @@ class AudioMergeTest(unittest.TestCase):
         self.assertIn('volume=-8.000dB', graph)  # -38 LUFS target from a -30 LUFS bed
         self.assertIn('amix=inputs=2:duration=shortest:normalize=0', graph)
 
+    def test_level_voice_applies_compression_limiter_and_linear_loudnorm(self):
+        measured = {
+            'input_i': '-24.2',
+            'input_tp': '-2.1',
+            'input_lra': '7.4',
+            'input_thresh': '-34.5',
+            'target_offset': '0.3',
+        }
+        with patch.object(merge_audio, 'require_nonempty'), \
+             patch.object(merge_audio.subprocess, 'run') as run, \
+             patch.object(merge_audio, 'speech_end', return_value=30.0), \
+             patch.object(merge_audio, 'probe_duration', side_effect=[30.0, 33.0]), \
+             patch.object(merge_audio, 'measure_loudness', return_value=measured):
+            merge_audio.merge(Path('v.mp4'), Path('a.wav'), Path('o.mp4'), level_voice=True)
+        cmd = run.call_args.args[0]
+        af = cmd[cmd.index('-af') + 1]
+        self.assertIn('acompressor=', af)
+        self.assertIn('volume=10.200dB', af)
+        self.assertIn('alimiter=limit=0.84', af)
+
 class SelectedTakeSettingsTest(unittest.TestCase):
     def test_removing_processing_settings_invalidates_cached_merge(self):
         with tempfile.TemporaryDirectory() as directory:

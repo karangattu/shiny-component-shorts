@@ -16,6 +16,7 @@ class EditorialSkillSyncTest(unittest.TestCase):
     def test_context_scripts_and_starters_match(self) -> None:
         for name in ('scripts/context_cards.py', 'scripts/prepare_editorial.py',
                      'scripts/stitch_reel.py', 'scripts/end_card.py',
+                     'scripts/generate_music_bed.py',
                      'assets/widget-starter/source-shots.yaml',
                      'assets/widget-starter/interaction-shot.yaml',
                      'assets/widget-starter/reel.yaml',

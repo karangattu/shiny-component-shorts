@@ -25,7 +25,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from align_narration import NARRATION_OFFSET_SECONDS  # noqa: E402
 
 LOUDNORM_TARGET = "I=-14:TP=-1.5:LRA=11"
+VOICE_LOUDNORM_TARGET = "I=-14:TP=-1.5:LRA=5"
 HIGHPASS = "highpass=f=70"
+VOICE_LEVEL_PREFILTER = (
+    "highpass=f=70,"
+    "acompressor=threshold=-24dB:ratio=3:attack=10:release=120:makeup=2"
+)
 SPEECH_FLOOR_DB = -35.0
 TAIL_FADE_SECONDS = 0.3
 BED_LUFS = -38.0
@@ -56,15 +61,15 @@ def require_nonempty(path: Path, label: str) -> None:
         raise SystemExit(f"Missing or empty {label}: {path}")
 
 
-def measure_loudness(audio: Path) -> dict:
-    """First loudnorm pass: measure through the same high-pass used at encode."""
+def measure_loudness(audio: Path, prefilter: str = HIGHPASS, target: str = LOUDNORM_TARGET) -> dict:
+    """First loudnorm pass: measure through the same prefilter used at encode."""
     result = subprocess.run(
         [
             "ffmpeg",
             "-i",
             str(audio),
             "-af",
-            f"{HIGHPASS},loudnorm={LOUDNORM_TARGET}:print_format=json",
+            f"{prefilter},loudnorm={target}:print_format=json",
             "-f",
             "null",
             "-",
@@ -100,9 +105,31 @@ def speech_end(audio: Path, duration: float) -> float:
     return duration
 
 
-def narration_filters(gain_db: float | None, audio_duration: float, spoken_end: float) -> str:
-    """Filter chain for the voice: optional gain, tail fade, lead-in, padding."""
-    chain = [] if gain_db is None else [HIGHPASS, f"volume={gain_db:.6f}dB"]
+def voice_level_filter(measured: dict) -> str:
+    """Smooth voice dynamics and normalize to universal -14 LUFS / -1.5 dBTP."""
+    loudness = float(measured["input_i"])
+    if not math.isfinite(loudness):
+        raise ValueError("Narration must contain measurable, non-silent audio")
+    gain_db = -14.0 - loudness
+    return (
+        f"{VOICE_LEVEL_PREFILTER},"
+        f"volume={gain_db:.3f}dB,"
+        "alimiter=limit=0.84:attack=5:release=50:level=disabled"
+    )
+
+
+def narration_filters(
+    gain_db: float | None,
+    audio_duration: float,
+    spoken_end: float,
+    *,
+    leveled_filter: str | None = None,
+) -> str:
+    """Filter chain for the voice: optional leveling/gain, tail fade, lead-in, padding."""
+    if leveled_filter is not None:
+        chain = [leveled_filter]
+    else:
+        chain = [] if gain_db is None else [HIGHPASS, f"volume={gain_db:.6f}dB"]
     tail = audio_duration - spoken_end
     if tail >= 0.1:
         # Fade only the room tone after the last word; speech is never touched.
@@ -129,8 +156,14 @@ def merge(
     preserve_audio: bool = False,
     bed: Path | None = None,
     bed_lufs: float = BED_LUFS,
+    level_voice: bool = False,
 ) -> None:
-    measured = None if preserve_audio else measure_loudness(audio)
+    if preserve_audio:
+        measured = None
+    elif level_voice:
+        measured = measure_loudness(audio, prefilter=VOICE_LEVEL_PREFILTER, target=VOICE_LOUDNORM_TARGET)
+    else:
+        measured = measure_loudness(audio)
     audio_duration = probe_duration(audio)
     video_duration = probe_duration(video)
     if video_duration + 0.25 < audio_duration + NARRATION_OFFSET_SECONDS:
@@ -139,9 +172,10 @@ def merge(
             f"({audio_duration:.2f}s from {NARRATION_OFFSET_SECONDS:.2f}s); "
             "extend the recording before merging"
         )
+    leveled = voice_level_filter(measured) if (level_voice and not preserve_audio and measured is not None) else None
     # Constant gain cannot switch into loudnorm's dynamic fallback or pump gaps.
-    gain = None if preserve_audio or measured is None else linear_gain_db(measured)
-    voice = narration_filters(gain, audio_duration, speech_end(audio, audio_duration))
+    gain = None if (preserve_audio or leveled is not None or measured is None) else linear_gain_db(measured)
+    voice = narration_filters(gain, audio_duration, speech_end(audio, audio_duration), leveled_filter=leveled)
     inputs = ["-i", str(video), "-i", str(audio)]
     if bed is None:
         audio_args = ["-af", voice]
@@ -180,7 +214,8 @@ def merge(
     )
     require_nonempty(output, "merged output")
     print(f"Merged: {output}")
-    print(f"Audio {'preserved' if gain is None else f'constant gain {gain:.2f} dB'}; "
+    mode = "leveled to -14 LUFS" if leveled is not None else ("preserved" if gain is None else f"constant gain {gain:.2f} dB")
+    print(f"Audio {mode}; "
           f"narration {audio_duration:.2f}s from {NARRATION_OFFSET_SECONDS:.2f}s "
           f"in video {video_duration:.2f}s" + (f"; bed at {bed_lufs:g} LUFS" if bed else ""))
 
@@ -195,6 +230,8 @@ def main() -> int:
     )
     parser.add_argument("--preserve-audio", action="store_true",
                         help="Keep the chosen take gain and dynamics; only fade the tail, delay, and pad")
+    parser.add_argument("--level-voice", action="store_true",
+                        help="Smooth voice peaks/drops and normalize universally to -14 LUFS / -1.5 dBTP")
     parser.add_argument("--bed", type=Path,
                         help="Optional music bed, looped far under the voice")
     parser.add_argument("--bed-lufs", type=float, default=BED_LUFS,
@@ -215,7 +252,7 @@ def main() -> int:
         bed = args.bed if args.bed.is_absolute() else project_dir / args.bed
         require_nonempty(bed, "music bed")
     merge(video, audio, output, preserve_audio=args.preserve_audio, bed=bed,
-          bed_lufs=args.bed_lufs)
+          bed_lufs=args.bed_lufs, level_voice=args.level_voice)
     # `outro:` in actions.yaml asks for the closing card; the clean recording stays untouched.
     import end_card
 

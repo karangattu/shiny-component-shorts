@@ -223,7 +223,15 @@ By default, the script measures narration through a 70 Hz high-pass and applies 
 - fade only the silent tail after the last word over about 0.3 s, so room tone eases out instead of cutting to digital silence; no word edge is ever faded,
 - encode 48 kHz 192 kbps AAC, copy the video stream, and pad the ending.
 
-A very quiet music bed is optional: pass `--bed path/to/bed.wav` (or set `"music_bed"` in `tts-settings.json` for batch runs). The bed loops to the video's length at -38 LUFS integrated by default (`--bed-lufs`), about 24 LU under the voice, and fades in and out over 1.2 s. Use only music the user supplied and has rights to; never add a bed silently, and disclose it in the final response. Check the encoded result: AAC conversion can change true peaks slightly.
+A very quiet instrumental music bed is optional: pass `--bed path/to/bed.wav` (or set `"music_bed"` in `tts-settings.json` for batch runs, or `bed: path/to/bed.wav` and `bed_lufs: -36` in `reel.yaml` for editorial videos). The bed loops to the video's length at -38 LUFS integrated by default in `merge_audio.py` (`--bed-lufs`, about 24 LU under the voice; -38 to -34 LUFS keeps it faint so it never fights the voiceover), and fades in and out over 1.2 s. To generate a custom faint instrumental bed with the Gemini API (`lyria-3.5`), run:
+
+```bash
+python .agents/skills/shiny-component-shorts/scripts/generate_music_bed.py \
+  --output generated/demo-name/music-bed.wav \
+  --style warm
+```
+
+Use `--prompt` for a custom instrumental mood or `--style` (`warm`, `bright`, `ambient`); the script enforces instrumental-only output (no vocals or lyrics) and writes a 48 kHz stereo PCM WAV. Use only music the user supplied, generated on request, or has rights to; never add a bed silently, and disclose it in the final response. Check the encoded result: AAC conversion can change true peaks slightly.
 
 Listen to the final output when you can. Reject truncated narration, audible tag names, laughter, giggling, chuckling, any other unintended vocalization, awkward tag transitions, mispronounced code that changes meaning, or voiceover that describes a different state from the screen. If any laugh-like sound is present, regenerate after simplifying the inline direction; do not mask it with music or leave it in the final video.
 

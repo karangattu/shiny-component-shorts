@@ -3,36 +3,47 @@ spoken:
   shinywidgets: Shiny Widgets
   Shinywidgets: Shiny Widgets
   ipywidgets: eye pie widgets
-  ipycytoscape: eye pee cytoscape
-  ipyleaflet: eye pee leaflet
-  ipysigma: eye pee sigma
-  pythreejs: pie three J S
+  ipycytoscape: eye pie cyto scape
+  ipyleaflet: eye pie leaflet
+  ipysigma: eye pie sigma
+  ipyaladin: eye pie aladdin
+  pythreejs: pie three J. S.
   jupyter-scatter: jupyter scatter
-  mols2grid: mols to grid
+  mols2grid: moles to grid
   rioxarray: rio x array
-  NiiVue: nee voo
-  NGLView: N G L view
-  nglview: N G L view
-  RDKit: R D Kit
-  MDTraj: M D traj
+  NiiVue: knee view
+  NGLView: N. G. L. view
+  nglview: N. G. L. view
+  RDKit: R. D. Kit
+  MDTraj: M. D. tradge
   GeoPandas: geo pandas
   NetworkX: network X
   localtileserver: local tile server
+  leafmap: leaf map
   shinychat: shiny chat
-  chatlas: chat lass
+  querychat: query chat
+  chatlas: chat luss
   scikit-learn: sci kit learn
+  Lonboard: lon board
+  DuckDB: duck D. B.
+  Plotly: plot lee
   stdlib: standard lib
-  AAL: A A L
-  MNI: M N I
-  RMSD: R M S D
+  AAL: A. A. L.
+  MNI: M. N. I.
+  RMSD: R. M. S. D.
   UMAP: U map
-  K3D: K 3 D
-  CD3E: C D 3 E
-  CD14: C D 14
+  K3D: K. 3 D.
+  CD3E: C. D. 3 E.
+  CD14: C. D. 14
   LogP: log P
   LogS: log S
   P&L: P and L
-  AOI: A O I
+  AOI: A. O. I.
+  Les Misérables: Lay Miz er ahb
+  Gavroche: Gah vrosh
+  Hyades: High a deez
+  orrery: or er ee
+  Rhodopsin: row dop sin
 
 display:
   pie shiny widgets: py-shinywidgets
@@ -40,36 +51,68 @@ display:
   Shiny Widgets: shinywidgets
   shiny widgets: shinywidgets
   eye pie widgets: ipywidgets
+  eye pie cyto scape: ipycytoscape
   eye pee cytoscape: ipycytoscape
   ippy-cytoscape: ipycytoscape
+  eye pie leaflet: ipyleaflet
   eye pee leaflet: ipyleaflet
+  eye pie sigma: ipysigma
   eye pee sigma: ipysigma
+  eye pie aladdin: ipyaladin
+  pie three J. S.: pythreejs
   pie three J S: pythreejs
   jupyter scatter: jupyter-scatter
+  moles to grid: mols2grid
   mols to grid: mols2grid
   rio x array: rioxarray
   Rio xarray: rioxarray
   rio xarray: rioxarray
+  knee view: NiiVue
   nee voo: NiiVue
+  N. G. L. view: NGLView
   N G L view: nglview
+  R. D. Kit: RDKit
   R D Kit: RDKit
   R D kit: RDKit
+  M. D. tradge: MDTraj
   M D traj: MDTraj
   geo pandas: GeoPandas
   network X: NetworkX
   local tile server: localtileserver
+  leaf map: leafmap
   shiny chat: shinychat
+  query chat: querychat
+  chat luss: chatlas
   chat lass: chatlas
   sci kit learn: scikit-learn
+  lon board: Lonboard
+  lawnboard: Lonboard
+  longboard: Lonboard
+  duck D. B.: DuckDB
+  duck db: DuckDB
+  plot lee: Plotly
+  plotley: Plotly
   S T D lib: stdlib
+  A. A. L.: AAL
   A A L: AAL
+  M. N. I.: MNI
   M N I: MNI
+  R. M. S. D.: RMSD
   R M S D: RMSD
   U map: UMAP
+  K. 3 D.: K3D
   K 3 D: K3D
+  C. D. 3 E.: CD3E
   C D 3 E: CD3E
+  C. D. 14: CD14
   C D 14: CD14
   log P: LogP
   log S: LogS
   P and L: P&L
+  A. O. I.: AOI
   A O I: AOI
+  Lay Miz er ahb: Les Misérables
+  Gah vrosh: Gavroche
+  High a deez: Hyades
+  or er ee: orrery
+  row dop sin: Rhodopsin
