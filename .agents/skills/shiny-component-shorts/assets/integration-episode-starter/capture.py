@@ -78,6 +78,21 @@ def glide(page, point, seconds=None):
     page._demo_cursor_pos = tuple(point)
 
 
+def drag_path(page, path, seconds):
+    """Repeat the same selection on preflight, recording and clip resumes."""
+    # Free pointer travel bows and overshoots. While pressed, that changes
+    # which points fall inside a lasso, even with identical corner positions.
+    start = time.monotonic()
+    segment = seconds / (len(path) - 1)
+    steps = max(1, round(segment * FPS))
+    for index, ((x, y), (tx, ty)) in enumerate(zip(path, path[1:])):
+        for i in range(1, steps + 1):
+            record_demo.wait_until(page, start + segment * (index + i / steps))
+            t = record_demo._ease_in_out(i / steps)
+            page.mouse.move(x + (tx - x) * t, y + (ty - y) * t)
+    page._demo_cursor_pos = tuple(path[-1])
+
+
 def press(page):
     page.mouse.down()
     page.wait_for_timeout(90)
@@ -111,8 +126,7 @@ def act(page, step, points, press_at=None, started=False):
             page.wait_for_timeout(120)
         elif press_at is not None:
             record_demo.wait_until(page, press_at - seconds - 0.1)
-        for point in path[1:]:
-            glide(page, point, seconds / (len(path) - 1))
+        drag_path(page, path, seconds)
         record_demo.wait_until(page, press_at)
         pressed = time.monotonic()
         page.mouse.up()

@@ -155,6 +155,29 @@ class WidgetIntegrationContractTest(unittest.TestCase):
                 self.assertEqual(shots[1]['views']['horizontal']['file'], 'landscape.png')
                 self.assertEqual(shots[1]['views']['horizontal']['highlight'], [0.5, 0.3, 0.3, 0.1])
 
+    def test_lasso_repeats_the_same_path_without_overshooting_corners(self) -> None:
+        import runpy
+        from unittest.mock import Mock, call, patch
+
+        with patch.object(sys, 'path', [str(SKILLS[0] / 'scripts'), *sys.path]):
+            capture = runpy.run_path(str(SKILLS[0] / STARTER / 'capture.py'))
+        points = {'a': (10, 10), 'b': (40, 10), 'c': (40, 30)}
+        action = {'drag': ['a', 'b', 'c'], 'seconds': 0.4}
+        traces = []
+        for started in (False, True):
+            page = Mock(frames=[], _demo_cursor_pos=points['a'])
+            capture['act'](page, action, points, started=started)
+            events = page.mouse.method_calls
+            if not started:
+                events = events[events.index(call.down()) + 1:]
+            moves = [args for name, args, _ in events if name == 'move']
+            traces.append(moves)
+        self.assertEqual(traces[0], traces[1])
+        self.assertIn(points['b'], traces[0])
+        self.assertEqual(traces[0][-1], points['c'])
+        self.assertTrue(all((10 <= x <= 40 and y == 10) or (x == 40 and 10 <= y <= 30)
+                            for x, y in traces[0]))
+
 
 class SpokenEndCardTest(unittest.TestCase):
     def test_captions_stop_before_the_closing_line_and_keep_short_words(self) -> None:
