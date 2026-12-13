@@ -226,7 +226,7 @@ shots:
             with self.assertRaisesRegex(ValueError, "app_portrait.py"):
                 prepare_editorial.prepare(project)
 
-    def test_hook_badge_code_overlay_and_audio_bed_render_in_editorial(self) -> None:
+    def test_clean_opening_code_overlay_and_audio_bed_render_in_editorial(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
             artifacts = project / "artifacts"
@@ -271,7 +271,7 @@ shots:
                 "context": {
                     "layout": "showcase",
                     "label": "Shiny · K3D",
-                    "title": "Test overlay badge",
+                    "title": "Test clean opening",
                     "captures": {"vertical": "cover.png"},
                     "hook_badge": {"label": "Shiny · K3D", "title": "Overlay", "accent": "#03C7E8", "seconds": 1.6},
                 },
@@ -298,10 +298,10 @@ shots:
                 report = reel.build(project, "vertical")
                 video = Path(report["reel"])
                 self.assertTrue(video.is_file())
-                # Badge sits at top ~1.8-6% at t=0.6s and clears by t=1.8s.
+                # Older manifests may still request a badge. Keep the live app visible.
                 early_top = frame_at(str(video), 0.6, project / "t06.png").getpixel((144, 20))
                 late_top = frame_at(str(video), 1.75, project / "t175.png").getpixel((144, 20))
-                self.assertNotEqual(early_top, late_top)
+                self.assertEqual(early_top, late_top)
                 # Overlay code card sits at bottom above 75% at t=2.6s.
                 bottom_px = frame_at(str(video), 2.6, project / "t26.png").getpixel((144, 340))
                 assert isinstance(bottom_px, tuple)

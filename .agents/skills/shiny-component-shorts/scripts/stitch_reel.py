@@ -100,7 +100,6 @@ PUSH_IN_SETTLE_SECONDS = 4.0
 MAX_SEGMENT_SECONDS = 30.0
 BED_PATH_DEFAULT = Path(__file__).resolve().parent.parent / "assets" / "ambient-bed.wav"
 DEFAULT_BED_LUFS = -34.0
-HOOK_BADGE_SECONDS = 2.8
 
 PAGE_CSS = """
 * { box-sizing: border-box; margin: 0; }
@@ -1108,13 +1107,6 @@ def editorial_plan(segment: Path, orientation: str) -> dict:
                 raise ValueError(
                     f"Insufficient footage at original speed: {view['file']}"
                 )
-    hook_badge = (config.get("context") or {}).get("hook_badge")
-    if hook_badge is not None:
-        if not isinstance(hook_badge, dict) or not str(hook_badge.get("title") or "").strip():
-            raise ValueError("context.hook_badge must include a non-empty title")
-        sec = hook_badge.get("seconds", HOOK_BADGE_SECONDS)
-        if isinstance(sec, bool) or not isinstance(sec, (int, float)) or not 1.0 <= sec <= 6.0:
-            raise ValueError("context.hook_badge.seconds must be between 1 and 6")
     context = context_cards.resolve(segment, config)
     capture_hashes = {}
     for name, capture in context["captures"].items():
@@ -1125,7 +1117,6 @@ def editorial_plan(segment: Path, orientation: str) -> dict:
     return {
         "style": "editorial",
         "context": context,
-        "hook_badge": hook_badge,
         "context_capture_sha256": capture_hashes,
         "source_manifest_sha256": manifest_key,
         "orientation": orientation,
@@ -1134,38 +1125,6 @@ def editorial_plan(segment: Path, orientation: str) -> dict:
         "audio_sha256": file_digest(audio),
         "shots": shots,
     }
-
-
-def render_hook_badge(browser, badge: dict, orientation: str, output: Path) -> None:
-    """Render a translucent top-band pill badge for opening hook orientation context."""
-    width, height = SIZES[orientation]
-    accent = str(badge.get("accent") or "#03C7E8")
-    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", accent):
-        accent = "#03C7E8"
-    label = html.escape(str(badge.get("label") or "").strip())
-    title = html.escape(str(badge["title"]).strip())
-    sep = '<span class="sep">·</span>' if label else ""
-    label_html = f'<span class="eyebrow">{label}</span>{sep}' if label else ""
-    page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=SCALE)
-    try:
-        page.set_content(
-            "<style>"
-            + font_css()
-            + f"""
-*{{box-sizing:border-box}}html,body{{margin:0;width:{width}px;height:{height}px;background:transparent;font-family:'Open Sans',sans-serif}}
-.wrap{{position:absolute;top:1.8%;left:4%;right:4%;display:flex;justify-content:center}}
-.pill{{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:10px 20px;border-radius:999px;
-  background:rgba(29,31,33,0.90);border:1px solid rgba(255,255,255,0.16);box-shadow:0 8px 24px rgba(0,0,0,0.28)}}
-.dot{{width:10px;height:10px;border-radius:50%;background:{accent};flex:none}}
-.eyebrow{{font-size:17px;font-weight:700;color:{accent};white-space:nowrap}}
-.sep{{font-size:17px;color:#9DA7B3;font-weight:600}}
-.title{{font-size:18px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-</style><div class="wrap"><div class="pill"><span class="dot"></span>{label_html}<span class="title">{title}</span></div></div>"""
-        )
-        page.evaluate("document.fonts.ready")
-        page.screenshot(path=str(output), omit_background=True)
-    finally:
-        page.close()
 
 
 def resolve_bed(config: dict, reel_dir: Path) -> tuple[Path | None, float]:
@@ -1350,19 +1309,6 @@ def render_editorial(
                     ]
                     last = "withcode"
                     next_input += 1
-                if index == 0 and plan.get("hook_badge"):
-                    badge_layer = work / "hook-badge.png"
-                    render_hook_badge(browser(), plan["hook_badge"], orientation, badge_layer)
-                    badge_sec = min(duration, float(plan["hook_badge"].get("seconds", HOOK_BADGE_SECONDS)))
-                    if badge_sec > 0.3:
-                        inputs += ["-loop", "1", "-framerate", str(FPS), "-i", str(badge_layer)]
-                        filters += [
-                            f"[{next_input}:v]format=rgba,fade=t=in:st=0.05:d=0.20:alpha=1,"
-                            f"fade=t=out:st={max(0.2, badge_sec - 0.28):.3f}:d=0.25:alpha=1[badge]",
-                            f"[{last}][badge]overlay=0:0:enable='lt(t,{badge_sec:.3f})':shortest=1[badged]",
-                        ]
-                        last = "badged"
-                        next_input += 1
                 remaining = logo_seconds - shot["start"]
                 if remaining > 0:
                     editorial_overlay(browser(), logo_layer, orientation, "", "", True)

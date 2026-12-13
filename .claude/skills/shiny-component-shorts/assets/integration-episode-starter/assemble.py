@@ -30,7 +30,6 @@ views = orientations(editorial)
 look_path = project / "look.yaml"
 look_data = yaml.safe_load(look_path.read_text()) if look_path.is_file() else {}
 order = look_data.get("order", "integration-code")
-accent = look_data.get("accent", "#03C7E8")
 default_code_pos = capture_cfg.get("code_position", "bottom")
 
 shots = []
@@ -57,15 +56,6 @@ if has_code_clip:
 else:
     at = [clip["name"] for clip in clips].index("integration") if order == "code-integration" else len(shots) - 1
     editorial["shots"] = shots[:at] + [still] + shots[at:]
-
-ctx = editorial.setdefault("context", {})
-if ctx.get("hook_badge") is False:
-    ctx.pop("hook_badge", None)
-elif isinstance(ctx.get("hook_badge"), dict):
-    ctx["hook_badge"].setdefault("accent", accent)
-else:
-    short_label = str(ctx.get("label", "Shiny")).replace("Shiny for Python · ", "Shiny · ")
-    ctx["hook_badge"] = {"label": short_label, "title": str(ctx.get("title", "")), "accent": accent, "seconds": 2.8}
 
 card = end_card.resolve(yaml.safe_load((project / "reel.yaml").read_text()).get("outro"))
 if card and card["spoken"]:

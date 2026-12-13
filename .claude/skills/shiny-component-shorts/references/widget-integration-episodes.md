@@ -53,7 +53,7 @@ Aim for 35–45 seconds in total (~85–115 spoken words) including the end card
 
 | Time | Beat | On screen | Narration |
 | --- | --- | --- | --- |
-| 0–3 s | Hook | Live app in motion + compact 2.8 s top-band `hook_badge` pill | Match the episode's `hook_style`: `outcome-first`, `scale-lead`, `two-way`, or `direct-action` |
+| 0–3 s | Hook | Live app in motion with narration captions | Match the episode's `hook_style`: `outcome-first`, `scale-lead`, `two-way`, or `direct-action` |
 | 3–16 s | Demo | Real interactions continuously updating the widget and linked outputs | Why each result matters (fold any simulated-data note briefly after the payoff, never stalling beat 2) |
 | 16–28 s | Integration | Live app still reacting while explaining the pipeline | Name each library's visible job while demonstrating it, then how shinywidgets links widget to Python |
 | 28–38 s | Get started | Floating `app.py` code card (`overlay_card: true`) over live footage, then final payoff | What the accessor returns, the gallery example's name, and the plain conclusion |
@@ -61,7 +61,7 @@ Aim for 35–45 seconds in total (~85–115 spoken words) including the end card
 
 Rules for the beats:
 
-- **The hook is footage.** The first frame is the app clean and ready with the interaction about to happen (never mid-drag or under a stuck tooltip). Finish the action and show its result inside three seconds. Do not open on a poster, a title, a package name, or the words "shinywidgets". Add a compact `hook_badge` pill in the top ~8% band for the first 2.8 seconds so muted autoplay viewers immediately see the integration context without obscuring the app.
+- **The hook is footage.** The first frame is the app clean and ready with the interaction about to happen (never mid-drag or under a stuck tooltip). Finish the action and show its result inside three seconds. Do not open on a poster, a title, a package name, or the words "shinywidgets". Keep the app controls visible. Put the title and package label on the thumbnail only.
 - **Rotate hook structures across a series.** Never start adjacent videos—or more than 30% of a series—with `"I <verb> ..."`. Use the catalog's `hook_style` (`outcome-first`, `scale-lead`, `two-way`, `direct-action`), and check across siblings with `check_narration_voice.py --series --portrait`.
 - **Keep the app moving through every beat.** Never hold a static frame while lecturing on libraries or conclusions (`LONG_HOLD_SECONDS = 5.0` in `capture.py`). Name libraries *while* triggering a real control or selection, and attach the floating `code_overlay` card (`overlay_card: true` in `source-shots.yaml`) above or below the active widget (`code_position: top | bottom`) so live UI state remains visible behind the code.
 - **Never stall beat 2 on disclaimers.** Do not spend seconds 4–8 explaining synthetic or simulated data; mention simulated data briefly after demonstrating a real payoff.
@@ -93,7 +93,7 @@ A long series should feel cohesive without repeating one template. Each catalog 
 | Key | Values | Where it shows |
 | --- | --- | --- |
 | `captions` | `series` | Unified dark-glass karaoke caption bar across the series |
-| `accent` | `#03C7E8`, `#00BF7F`, `#F9B928`, `#66B2FF`, `#F45100`, `#E879F9` | Badge dot and code-card accent |
+| `accent` | `#03C7E8`, `#00BF7F`, `#F9B928`, `#66B2FF`, `#F45100`, `#E879F9` | Code-card accent |
 | `hook_style` | `outcome-first`, `scale-lead`, `two-way`, `direct-action` | Opening hook sentence pattern |
 | `code_theme` | `dark`, `light` | The floating code card |
 | `order` | `integration-code`, `code-integration` | Order of the middle beats |
@@ -167,7 +167,7 @@ Then follow the capture, narration, alignment, and validation steps in [widget s
 
 ## Check before delivery
 
-- The result of the hook is visible by the three-second mark, with frame 0 clean (never mid-lasso) and the compact top-band `hook_badge` visible for the opening 2.8 s.
+- The result of the hook is visible by the three-second mark, with frame 0 clean (never mid-lasso) and no title or badge over the app.
 - No library or package name is spoken before the integration beat.
 - Exactly one code excerpt appears (as a floating card overlay on live video or one still), and its highlighted line contains the catalog `accessor` from `app.py` (never `app_portrait.py`).
 - No live-footage hold stays static for longer than 5–6 seconds (`validate_editorial.py --max-static-hold 6.0` passes).

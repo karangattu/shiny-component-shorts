@@ -149,7 +149,9 @@ class WidgetIntegrationContractTest(unittest.TestCase):
                     [sys.executable, str(skill / STARTER / 'assemble.py'), str(project)],
                     env={**os.environ, 'PYTHONPATH': str(skill / 'scripts')}, check=True,
                 )
-                shots = yaml.safe_load(editorial.read_text())['shots']
+                assembled = yaml.safe_load(editorial.read_text())
+                self.assertNotIn('hook_badge', assembled['context'])
+                shots = assembled['shots']
                 self.assertEqual([shot['cue'] for shot in shots], ['Start here', 'Read the code', 'See the result'])
                 self.assertEqual(shots[1]['views']['vertical']['code_overlay'], 'card.png')
                 self.assertEqual(shots[1]['views']['vertical']['code_overlay_seconds'], 6.0)
