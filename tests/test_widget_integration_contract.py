@@ -152,6 +152,8 @@ class WidgetIntegrationContractTest(unittest.TestCase):
                 shots = yaml.safe_load(editorial.read_text())['shots']
                 self.assertEqual([shot['cue'] for shot in shots], ['Start here', 'Read the code', 'See the result'])
                 self.assertEqual(shots[1]['views']['vertical']['code_overlay'], 'card.png')
+                self.assertEqual(shots[1]['views']['vertical']['code_overlay_seconds'], 6.0)
+                self.assertNotIn('code_overlay_seconds', shots[1]['views']['horizontal'])
                 self.assertEqual(shots[1]['views']['horizontal']['file'], 'landscape.png')
                 self.assertEqual(shots[1]['views']['horizontal']['highlight'], [0.5, 0.3, 0.3, 0.1])
 

@@ -261,6 +261,11 @@ shots:
             Image.new("RGB", (144, 256), "#202020").save(project / "cover.png")
             card = project / "card.png"
             Image.new("RGBA", (288, 80), (15, 25, 40, 245)).save(card)
+            code_view: dict[str, object] = {
+                "file": "live.mp4", "in": 2.0, "fit": "contain",
+                "code_overlay": "card.png", "code_position": "bottom",
+                "code_overlay_seconds": 1.2,
+            }
             editorial_cfg = {
                 "orientations": ["vertical"],
                 "context": {
@@ -279,7 +284,7 @@ shots:
                     {
                         "cue": "code",
                         "chapter": "Code",
-                        "views": {"vertical": {"file": "live.mp4", "in": 2.0, "fit": "contain", "code_overlay": "card.png", "code_position": "bottom"}},
+                        "views": {"vertical": code_view},
                     },
                 ],
             }
@@ -301,8 +306,17 @@ shots:
                 bottom_px = frame_at(str(video), 2.6, project / "t26.png").getpixel((144, 340))
                 assert isinstance(bottom_px, tuple)
                 self.assertGreater(bottom_px[2], bottom_px[1])
+                # Same shot, after the card clears. The green app is visible again.
+                app_px = frame_at(str(video), 3.5, project / "t35.png").getpixel((144, 340))
+                assert isinstance(app_px, tuple)
+                self.assertGreater(app_px[1], app_px[2])
                 checked = validate_editorial.validate_report(report, max_static_hold=4.0)
                 self.assertEqual(checked["decode"], "passed")
+                for invalid in (True, -1, 0, float("nan"), "1.2"):
+                    code_view["code_overlay_seconds"] = invalid
+                    (project / "editorial.yaml").write_text(yaml.safe_dump(editorial_cfg))
+                    with self.assertRaisesRegex(ValueError, "code_overlay_seconds"):
+                        reel.editorial_plan(project, "vertical")
             finally:
                 reel.SIZES = old_sizes
 

@@ -159,6 +159,8 @@ When a gallery line is too long for the card but splits a name under `code_wrap:
 
 For a floating portrait code card, name the clip `code` or set `code_overlay: true` on that clip in `capture.yaml`. Use the same narration cue for the recorded clip and the code shot. Landscape uses the prepared side-by-side view at that cue.
 
+The portrait card clears after six seconds or at the end of the clip, whichever comes first. Set `code_overlay_seconds` on the clip to match the spoken explanation and allow a reading pause. Check the final export at phone size. If the card hides the result, move it with `code_position` or time the next interaction for after it clears. Leave the linked output visible through the conclusion.
+
 Work in this order: apply the look, preflight both orientations, build the stills and floating code card (`overlay_card: true`), write the narration from the values the preflight printed using the assigned `hook_style`, generate and pin one continuous take from `--phase takes`, record with `capture.py`, assemble, render, burn captions with `--style series --stop-at ... --reel-json artifacts/reel.json`, and validate with `validate_editorial.py --max-static-hold 6.0 --srt ...`. The end card shows its own text, so captions stop strictly before it.
 
 Then follow the capture, narration, alignment, and validation steps in [widget showcases](widget-showcases.md#capture-and-assemble). Ship both orientations from the same actions and narration. In the horizontal video, show the code beside the app. Burn captions into the vertical video as [social captions](social-captions.md) describes, with the caption style from the episode's look.

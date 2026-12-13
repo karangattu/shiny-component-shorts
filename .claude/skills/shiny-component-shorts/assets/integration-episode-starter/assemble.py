@@ -46,6 +46,7 @@ for clip in clips:
             if view == "vertical" and still_view.get("card_file"):
                 v["code_overlay"] = still_view["card_file"]
                 v["code_position"] = clip.get("code_position", default_code_pos)
+                v["code_overlay_seconds"] = clip.get("code_overlay_seconds", 6.0)
             else:
                 v = still_view
         shot_views[view] = v

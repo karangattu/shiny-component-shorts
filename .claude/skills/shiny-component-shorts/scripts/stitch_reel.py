@@ -1031,6 +1031,15 @@ def editorial_plan(segment: Path, orientation: str) -> dict:
             if motion not in ("push", "none") or (motion == "push" and not still):
                 raise ValueError("motion must be push or none, and only a still can push in")
             code_overlay = view.get("code_overlay")
+            overlay_seconds = view.get("code_overlay_seconds")
+            if "code_overlay_seconds" in view and (
+                code_overlay is None
+                or isinstance(overlay_seconds, bool)
+                or not isinstance(overlay_seconds, (int, float))
+                or not math.isfinite(overlay_seconds)
+                or overlay_seconds <= 0
+            ):
+                raise ValueError("code_overlay_seconds requires a code_overlay and a positive finite duration")
             overlay_path = None
             if code_overlay is not None:
                 if not isinstance(code_overlay, str) or not code_overlay.strip():
@@ -1066,6 +1075,7 @@ def editorial_plan(segment: Path, orientation: str) -> dict:
                 "highlight_color": highlight_color.lstrip("#"),
                 "code_overlay": str(overlay_path) if overlay_path else None,
                 "code_overlay_sha256": file_digest(overlay_path) if overlay_path else None,
+                "code_overlay_seconds": overlay_seconds,
                 "code_position": code_position,
                 "motion": motion,
                 "available": None if still else probe_duration(path) - media_in,
@@ -1330,7 +1340,8 @@ def render_editorial(
                     next_input += 1
                 if view.get("code_overlay"):
                     inputs += ["-loop", "1", "-framerate", str(FPS), "-i", str(view["code_overlay"])]
-                    fade_out_st = max(0.0, duration - 0.15)
+                    card_duration = min(duration, view["code_overlay_seconds"] or duration)
+                    fade_out_st = max(0.0, card_duration - 0.15)
                     y_expr = "round(H*0.03)" if view.get("code_position") == "top" else "round(H*0.745-h)"
                     filters += [
                         f"[{next_input}:v]scale='min(iw,{width})':-1,format=rgba,"
